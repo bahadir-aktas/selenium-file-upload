@@ -4,6 +4,8 @@ Bir web sitesine dosya yükleme işlemini **Selenium** ile otomatik deneyen, **i
 
 Deneme için herkese açık [the-internet](https://the-internet.herokuapp.com/upload) test sitesi kullanılır.
 
+> Bu, iki aşamalı test yapısının **gelişmiş hâlidir**. Yapının en sade örneği: [selenium-maven-project](https://github.com/bahadir-aktas/selenium-maven-project)
+
 ## İki aşamalı test
 
 ```
