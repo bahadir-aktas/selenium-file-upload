@@ -1,29 +1,51 @@
 # selenium-file-upload
 
-Bir web sitesine dosya yükleme işlemini **Selenium** ile otomatik deneyen test projesi. Testler Chrome'u arka planda açar, dosyayı seçer, siteye yükler ve sonucu kontrol eder.
+Bir web sitesine dosya yükleme işlemini **Selenium** ile otomatik deneyen, **iki aşamalı** bir test projesi. Birinci aşama sitenin kullanılabilir olduğunu doğrular; ikinci aşama ancak birincisi geçerse çalışır, dosyaları yükler ve sonucu kontrol eder.
 
 Deneme için herkese açık [the-internet](https://the-internet.herokuapp.com/upload) test sitesi kullanılır.
 
-## Testler nasıl çalışır?
+## İki aşamalı test
 
-**1. Ön kontrol**
+```
+1. AŞAMA: Ön kontrol                  2. AŞAMA: Dosya yükleme
 
-Tarayıcı siteye gider ve sayfa başlığının doğru olduğuna bakar. Site açılmıyorsa yükleme testleri boşuna çalıştırılmaz, atlanır.
+Doğru site açılıyor mu?  -- evet -->  Beş dosya sırayla denenir
+          |
+          +--------------- hayır -->  Yükleme testleri atlanır
+```
 
-**2. Yükleme**
+**Neden iki aşama?** Ön kontrol olmasaydı, site açılmadığında bütün yükleme testleri başarısız olur ve sorun dosya yüklemedeymiş gibi görünürdü. Ön kontrol bu iki durumu birbirinden ayırır:
 
-Aşağıdaki işlem her dosya için ayrı ayrı yapılır:
+| Ne oldu? | Test sonucu | Ne anlama gelir? |
+|---|---|---|
+| Ön kontrol geçmedi | 1 test hata verir, 5 test atlanır | Siteye ulaşılamadı; yükleme hiç denenmedi |
+| Ön kontrol geçti, bir dosya yüklenemedi | Yalnız o dosyanın testi hata verir | Site çalışıyor; sorun o dosyada ya da yüklemede |
+
+### 1. Aşama: Ön kontrol
+
+1. Chrome arka planda açılır ve sitenin dosya yükleme sayfasına gidilir.
+2. Sayfa başlığının "The Internet" olduğu doğrulanır. Böylece yalnız bir sayfanın değil, **doğru sitenin** açıldığı anlaşılır.
+3. Başlık doğruysa ön kontrol "geçti" olarak işaretlenir; ikinci aşama bu işarete bakar.
+4. Tarayıcı kapatılmaz, ikinci aşama aynı tarayıcıyla devam eder.
+
+### 2. Aşama: Dosya yükleme
+
+Her dosyadan önce birinci aşamanın sonucuna bakılır; geçmediyse o test atlanır. Geçtiyse:
 
 1. Dosyanın bilgisayarda var olduğuna bakılır.
 2. Türünün uygun olduğuna bakılır. Yalnız `zip`, `jpeg` ve `png` kabul edilir.
 3. Dosya siteye yüklenir ve "File Uploaded!" yazısı beklenir.
 4. Sitede görünen dosya adının, yüklenen dosyanın adıyla aynı olduğu doğrulanır.
 
-Bir adım başarısız olursa o dosyanın testi hata verir ve nedeni ekrana yazılır.
+Bir adım başarısız olursa o dosyanın testi hata verir ve nedeni ekrana yazılır. Diğer dosyalar denenmeye devam eder.
+
+### Aşamaların sırası
+
+Test sınıfları alfabetik sırayla çalışacak şekilde ayarlanmıştır (`pom.xml`). Dosya adlarının başındaki `A_` ve `B_` bu yüzden vardır: ön kontrol her zaman yüklemeden önce çalışır.
 
 ## Denenen dosyalar
 
-Yükleme testi beş dosyayla çalışır. Son ikisi, hatalı dosyaların yakalandığını gösterir:
+İkinci aşama beş dosyayla çalışır. Son ikisi, hatalı dosyaların yakalandığını gösterir:
 
 | Dosya | Sonuç |
 |---|---|
@@ -39,8 +61,8 @@ Kodun tamamı `src/test/java/com/example` klasöründedir:
 
 | Dosya | Ne işe yarar? |
 |---|---|
-| `A_preCheckTest.java` | Ön kontrol testi |
-| `B_fileUploadTest.java` | Yükleme testi ve denenen dosyaların listesi |
+| `A_preCheckTest.java` | 1. aşama: ön kontrol |
+| `B_fileUploadTest.java` | 2. aşama: yükleme testi ve denenen dosyaların listesi |
 | `fileUploadHelper.java` | Bir dosyanın kontrol ve yükleme adımlarını sırayla çalıştırır, sonucu yazar |
 | `fileExistenceChecker.java` | Dosyanın var olduğuna bakar |
 | `fileTypeValidator.java` | Dosya türünün uygun olduğuna bakar |
