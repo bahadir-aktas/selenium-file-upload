@@ -1,20 +1,31 @@
 # selenium-file-upload
 
-Bir web sitesine dosya yükleme işlemini **Selenium** ile otomatik deneyen test projesi. Testler tarayıcıyı kendisi açar, dosyayı seçer, yükler ve sonucu kontrol eder.
+Bir web sitesine dosya yükleme işlemini **Selenium** ile otomatik deneyen test projesi. Testler Chrome'u arka planda açar, dosyayı seçer, siteye yükler ve sonucu kontrol eder.
 
 Deneme için herkese açık [the-internet](https://the-internet.herokuapp.com/upload) test sitesi kullanılır.
 
-## Nasıl çalışır?
+## Testler nasıl çalışır?
 
-1. **Ön kontrol:** Önce sitenin açıldığına bakılır. Site açılmıyorsa yükleme testleri boşuna çalıştırılmaz, atlanır.
-2. **Dosya kontrolü:** Dosya var mı, türü uygun mu? Yalnız `zip`, `jpeg` ve `png` kabul edilir.
-3. **Yükleme:** Dosya siteye yüklenir ve sitede görünen dosya adının doğru olduğu kontrol edilir.
+**1. Ön kontrol**
+
+Tarayıcı siteye gider ve sayfa başlığının doğru olduğuna bakar. Site açılmıyorsa yükleme testleri boşuna çalıştırılmaz, atlanır.
+
+**2. Yükleme**
+
+Aşağıdaki işlem her dosya için ayrı ayrı yapılır:
+
+1. Dosyanın bilgisayarda var olduğuna bakılır.
+2. Türünün uygun olduğuna bakılır. Yalnız `zip`, `jpeg` ve `png` kabul edilir.
+3. Dosya siteye yüklenir ve "File Uploaded!" yazısı beklenir.
+4. Sitede görünen dosya adının, yüklenen dosyanın adıyla aynı olduğu doğrulanır.
+
+Bir adım başarısız olursa o dosyanın testi hata verir ve nedeni ekrana yazılır.
 
 ## Denenen dosyalar
 
-Yükleme testi beş dosyayla çalışır; son ikisi, hataların yakalandığını göstermek için bilerek seçilmiştir:
+Yükleme testi beş dosyayla çalışır. Son ikisi, hatalı dosyaların yakalandığını gösterir:
 
-| Dosya | Beklenen sonuç |
+| Dosya | Sonuç |
 |---|---|
 | `asd upload demo test.jpeg` | Yüklenir |
 | `ASD.png` | Yüklenir |
@@ -22,18 +33,23 @@ Yükleme testi beş dosyayla çalışır; son ikisi, hataların yakalandığın�
 | `abc.txt` | Reddedilir: dosya türü uygun değil |
 | `noexists.zip` | Reddedilir: böyle bir dosya yok |
 
-## Çalıştırma
+## Dosyalar
 
-Java 17, Maven, Chrome ve sürümü Chrome'a uyan ChromeDriver gerekir. Testler ChromeDriver'ı `/usr/local/bin/chromedriver` yolunda arar.
+Kodun tamamı `src/test/java/com/example` klasöründedir:
 
-```
-mvn test
-```
-
-Altı testten dördü geçer (ön kontrol ve üç yükleme), reddedilen iki dosyanın testi hata verir. Bu yüzden Maven çıktısı `BUILD FAILURE` ile biter; beklenen sonuç budur.
+| Dosya | Ne işe yarar? |
+|---|---|
+| `A_preCheckTest.java` | Ön kontrol testi |
+| `B_fileUploadTest.java` | Yükleme testi ve denenen dosyaların listesi |
+| `fileUploadHelper.java` | Bir dosyanın kontrol ve yükleme adımlarını sırayla çalıştırır, sonucu yazar |
+| `fileExistenceChecker.java` | Dosyanın var olduğuna bakar |
+| `fileTypeValidator.java` | Dosya türünün uygun olduğuna bakar |
+| `fileUploader.java` | Dosyayı siteye yükler ve sonucu kontrol eder |
+| `driverManager.java`, `testStatus.java` | Açık tarayıcıyı ve ön kontrolün sonucunu iki test arasında paylaşır |
+| `Config.java` | Ayar dosyası okumak için yazılmış sınıf; testler şu an bunu kullanmaz |
 
 ## Teknolojiler
 
 Java 17 · Selenium 4 · JUnit 4 · Maven
 
-Proje Linux üzerinde geliştirildi.
+Proje Linux üzerinde geliştirildi; testler ChromeDriver'ı `/usr/local/bin/chromedriver` yolunda arar.
